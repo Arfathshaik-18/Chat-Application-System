@@ -7,19 +7,39 @@ import {
     getChannelMember,
     joinChannel,
     leaveChannelRepository,
-    getChannelMessagesRepository
+    getChannelMessagesRepository,
+    getChannelMembersRepo
 } from "../repository/channel.repository";
 
-export const createChannel = async (name: string, description: string, createdBy: number) => {
+export const createChannel = async (name: string, description: string, createdBy: number, memberIds: number[] = []) => {
 
     const isNameExists = await getNameOfChannel(name);
 
     if (isNameExists) {
         throw new Error("Channel name already exists. Try with other name")
     }
+
     const channel = await createAndSaveChannel(name, description, createdBy);
     await joinChannel(channel.id, createdBy);
+
+    for (let userId of memberIds) {
+        if (userId !== createdBy) {
+            await joinChannel(channel.id, userId);
+        }
+    }
+
     return channel;
+}
+
+export const getChannelMembersService = async (channelId: number) => {
+
+    const channel = await getChannel(channelId);
+
+    if (!channel) {
+        throw new Error("Channel doesn't exist")
+    }
+
+    return await getChannelMembersRepo(channelId);
 }
 
 export const getChannels = async () => {

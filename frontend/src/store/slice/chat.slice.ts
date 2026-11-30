@@ -1,5 +1,5 @@
 import api from "@/api/axiosInstance";
-import type {User} from "@/types/userTypes";
+import type { User } from "@/types/userTypes";
 import type { ChatState, Message } from "@/types/chatTypes";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
@@ -10,13 +10,12 @@ const initialState: ChatState = {
     loadingMessages: false,
     onlineUserIds: [],
     error: null,
-
 };
 
 export const fetchMessages = createAsyncThunk(
     "chat/fetchMessages",
-    async(receiverId: number, {rejectWithValue}) => {
-        try{
+    async (receiverId: number, { rejectWithValue }) => {
+        try {
             const newConv = await api.post(`/conversations/direct/${receiverId}`);
             const convId = newConv.data?.data?.conversation?.id;
 
@@ -26,11 +25,28 @@ export const fetchMessages = createAsyncThunk(
                 conversationId: convId,
                 messages: msgList,
             }
-        } catch (err: any){
+        } catch (err: any) {
             return rejectWithValue(err.response?.data?.message || "Failed to fecth the messages");
         }
     }
 );
+
+export const editMessage = createAsyncThunk(
+
+    "message/editMessage",
+
+    async({ messageId, content }: { messageId: number | string; content: string } , { rejectWithValue }) => {
+
+    try {
+
+        const response = await api.put(`/messages/${messageId}`, {content} );
+        return response.data.data
+
+        } catch (err: any) {
+            return rejectWithValue(err.response?.data?.message);
+    }
+}
+)
 
 export const chatSlice = createSlice({
     name: "chat",
@@ -62,24 +78,31 @@ export const chatSlice = createSlice({
                 state.onlineUserIds = state.onlineUserIds.filter((id) => Number(id) !== targetId);
             }
         },
-},
+    },
 
-extraReducers: (builder) => {
-    builder
-    .addCase(fetchMessages.pending, (state) => {
-        state.loadingMessages = true;
-    })
-    .addCase(fetchMessages.fulfilled, (state, action) => {
-        state.loadingMessages = false;
-        state.conversationId = action.payload.conversationId;
-        state.messages = action.payload.messages;
-    })
-    .addCase(fetchMessages.rejected, (state, action) => {
-        state.loadingMessages = false;
-        state.error = action.payload as string;
-    })
-},
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchMessages.pending, (state) => {
+                state.loadingMessages = true;
+            })
+            .addCase(fetchMessages.fulfilled, (state, action) => {
+                state.loadingMessages = false;
+                state.conversationId = action.payload.conversationId;
+                state.messages = action.payload.messages;
+            })
+            .addCase(fetchMessages.rejected, (state, action) => {
+                state.loadingMessages = false;
+                state.error = action.payload as string;
+            })
+            .addCase(editMessage.pending, (state) => {
+                state.loadingMessages = true;
+            })
+            .addCase(editMessage.fulfilled, (state, action) => {
+                state.loadingMessages = false;
+                state.mes
+            })
+    },
 });
 
-export const { setSelectedUser, appendMessage, setOnlineUsers, updateUserStatus} = chatSlice.actions;
+export const { setSelectedUser, appendMessage, setOnlineUsers, updateUserStatus } = chatSlice.actions;
 export default chatSlice.reducer;

@@ -56,6 +56,15 @@ export const getAllChannels = async () => {
     });
 };
 
+export const getChannelMembersRepo = async (channelId: number) => {
+
+    return await channelRepository.find({
+        where: {id: channelId},
+        relations: ['user', 'channelMembers', 'channelMembers.user']
+    })
+
+}
+
 export const getChannelById = async (channelId: number) => {
 
     return await channelRepository.findOne({

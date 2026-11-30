@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createChannel, getChannels, viewChannelById, createChannelMember, leaveChannelService, getChannelMessagesService } from "../services/channel.service";
+import { createChannel, getChannels, viewChannelById, createChannelMember, leaveChannelService, getChannelMessagesService, getChannelMembersService } from "../services/channel.service";
 import { AuthRequest } from "../middleware/auth.middleware";
 
 export const createAndSaveChannel = async (
@@ -9,7 +9,7 @@ export const createAndSaveChannel = async (
 
     try {
 
-        const { name, description } = req.body
+        const { name, description, memberIds = [] } = req.body
         const createdBy = req.user?.id
 
         if (!createdBy) {
@@ -24,7 +24,7 @@ export const createAndSaveChannel = async (
             })
         }
 
-        const result = await createChannel(name, description, createdBy)
+        const result = await createChannel(name, description, createdBy, memberIds);
 
         return res.status(200).json({
             message: "Channel created successfully",
@@ -65,6 +65,42 @@ export const getAllChannels = async (
             message: err.message
         })
 
+    }
+}
+
+export const getChannelMemberControllers = async (
+    req: Request,
+    res: Response
+) => {
+
+    try {
+
+        const channelId = Number(req.params.channelId);
+
+        if (!channelId) {
+            return res.status(400).json({
+                message: "Missing required field"
+            })
+        }
+
+        const result = await getChannelMembersService(channelId);
+
+        return res.status(200).json({
+            message: "All channel members",
+            data: result
+        })
+
+    } catch (err: any) {
+
+        if (err.message === "Channel doesn't exist") {
+            return res.status(404).json({
+                message: err.message
+            })
+        }
+
+        return res.status(500).json({
+            message: err.message
+        })
     }
 }
 

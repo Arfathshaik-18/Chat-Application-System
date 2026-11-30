@@ -270,6 +270,7 @@ export const registerChatHandler = (io: Server, socket: Socket) => {
                 channelId,
                 senderId: userId,
                 sender: {
+                    id: member.user.id,
                     name: member.user.name
                 },
                 content: savedMessage.content,
