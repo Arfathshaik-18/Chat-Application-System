@@ -34,3 +34,4 @@ export const leaveChannel = async (channelId: number) => {
   const response = await api.delete(`/channels/${channelId}/leave`);
   return response.data?.data;
 };
+
