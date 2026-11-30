@@ -98,6 +98,7 @@ export const registerChatHandler = (io: Server, socket: Socket) => {
                 id: saved.id,
                 conversationId,
                 senderId: userId,
+                senderName: saved.user.name,
                 content: saved.content,
                 createdAt: saved.createdAt
             })
@@ -224,7 +225,7 @@ export const registerChatHandler = (io: Server, socket: Socket) => {
 
     socket.on("send_channel_message", async (data: unknown) => {
         try {
-            
+
             const userId = Number(socket.data?.user.id);
             if (!Number.isInteger(userId) || userId <= 0) {
                 return socket.emit("error_message", { message: "Unauthorized user" });
@@ -245,6 +246,7 @@ export const registerChatHandler = (io: Server, socket: Socket) => {
                     channel: { id: channelId },
                     user: { id: userId },
                 },
+                relations: ['user']
             });
 
             if (!member) {
@@ -267,6 +269,9 @@ export const registerChatHandler = (io: Server, socket: Socket) => {
                 id: savedMessage.id,
                 channelId,
                 senderId: userId,
+                sender: {
+                    name: member.user.name
+                },
                 content: savedMessage.content,
                 createdAt: savedMessage.createdAt,
             });
