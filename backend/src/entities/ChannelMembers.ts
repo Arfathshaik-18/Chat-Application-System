@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Channel } from "./Channel";
 import { Users } from "./User";
 
@@ -34,4 +34,10 @@ export class ChannelMembers{
 
     @CreateDateColumn()
     joinedAt!: Date
+
+    @UpdateDateColumn()
+    updatedAt!: Date
+
+    @DeleteDateColumn()
+    deletedAt! : Date
 }

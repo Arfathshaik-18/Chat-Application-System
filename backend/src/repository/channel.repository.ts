@@ -14,9 +14,21 @@ export const getNameOfChannel = async (name: string) => {
 }
 
 export const getChannel = async (channelId: number) => {
-    return await channelRepository.findOne({
+    return await AppDataSource.getRepository(Channel).findOne({
         where: { id: channelId }
+    });
+};
+
+export const isUserInChannel = async (channelId: number, userId: number) => {
+
+    const member = await channelMembersRepository.findOne({
+        where: {
+            channel: { id: channelId },
+            user: { id: userId }
+        }
     })
+
+    return Boolean(member);
 }
 
 export const getChannelMember = async (channelId: number, userId: number) => {
@@ -42,6 +54,7 @@ export const getAllChannels = async () => {
             id: true,
             name: true,
             description: true,
+            createdBy: true,
             createdAt: true,
             user: {
                 id: true,
@@ -59,7 +72,7 @@ export const getAllChannels = async () => {
 export const getChannelMembersRepo = async (channelId: number) => {
 
     return await channelRepository.find({
-        where: {id: channelId},
+        where: { id: channelId },
         relations: ['user', 'channelMembers', 'channelMembers.user']
     })
 
@@ -118,7 +131,8 @@ export const getChannelMessagesRepository = async (channelId: number, userId: nu
 
     const messages = await channelMessagerepository.find({
         where: {
-            channel: {id: channelId}
+            channel: { id: channelId },
+            user: { id: userId }
         },
         relations: ['user'],
         order: {
@@ -127,4 +141,21 @@ export const getChannelMessagesRepository = async (channelId: number, userId: nu
     })
 
     return messages;
+}
+
+export const removeMemberRepository = async (channelId: number, userId: number) => {
+
+    const member = await channelMembersRepository.findOne({
+        where: {
+            channel: { id: channelId },
+            user: { id: userId }
+        }
+    })
+
+    if (!member) {
+        return false;
+    }
+
+    return await channelMembersRepository.softDelete(member)
+
 }
